@@ -233,9 +233,10 @@ class InstagramFollowAuditService
                 // judged: a pass flags it, anything else stays unreadable so the unread posts are tried again.
                 $partial = ! ($feed['success'] ?? false) && ! empty($feed['partial']) && ($feed['posts'] ?? []) !== [];
                 $unreadPart = $partial ? 'Only some posts were read ('.((string) ($feed['message'] ?? '') ?: 'the rest were refused').'); a match could not be ruled out.' : '';
-                // A reader that sees only Instagram's "broken or removed" page marks the account unavailable:
-                // logged out, that is a private or removed account, so it is private, not a read failure.
-                $hidden = $candidate['is_private'] || ! empty($feed['unavailable']);
+                // CRITICAL - see BUGLOG.md IG-2026-11-07-02. Instagram's "broken or removed" page is also how it
+                // refuses a reader that reads too fast (public accounts showed it), so it stays unreadable and is
+                // retried; only an account Instagram reports as private is private.
+                $hidden = (bool) $candidate['is_private'];
                 if ((! ($feed['success'] ?? false) && ! $partial) || ($hidden && ($feed['posts'] ?? []) === [])) {
                     $report($candidate + [
                         'status' => $hidden ? 'private' : 'unreadable',

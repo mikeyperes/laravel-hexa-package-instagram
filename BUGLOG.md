@@ -1,5 +1,13 @@
 # Instagram package bug log
 
+## IG-2026-11-07-02 - Public accounts were saved as private and never checked again (high)
+
+- Patched 2026-11-07 in 1.25.12.
+- Symptom: during @rabbiteller discovery, 107 of 304 accounts were marked private, including public ones such as @jewessmag; private accounts are skipped on later runs, so they were never checked.
+- Cause: 1.25.10 treated Instagram's "profile may be broken or removed" page as a private account. Instagram also shows that page to a logged-out reader that reads too fast, which started once the reader's waits were removed.
+- Patch: only an account Instagram reports as private is private; the "broken or removed" page stays unreadable, so the account is retried.
+- Guard: `CRITICAL - see BUGLOG.md IG-2026-11-07-02` in `InstagramFollowAuditService`.
+
 ## IG-2026-11-06-04 - Most logged-out photo-post reads came back "without its media" (critical)
 
 - Patched 2026-11-06 in 1.25.9.

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.25.12 - 2026-11-07
+- Instagram's "broken or removed" page no longer marks an account private; it stays unreadable and is retried, because Instagram also shows it to a reader that reads too fast (IG-2026-11-07-02).
+
 ## 1.25.11 - 2026-11-07
 - The account check takes up to 2,000 accounts per run (was capped at 300), so a long following list is checked in one run.
 
