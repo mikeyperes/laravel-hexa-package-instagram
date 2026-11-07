@@ -45,7 +45,7 @@ class InstagramFollowAuditService
             return ['success' => false, 'message' => 'An account and at least one criterion are required.', 'data' => []];
         }
         $source = in_array($options['source'] ?? 'following', ['stories', 'list'], true) ? $options['source'] : 'following';
-        $limit = max(1, min((int) ($options['limit'] ?? config('instagram.follow_audit.limit', 60)), 300));
+        $limit = max(1, min((int) ($options['limit'] ?? config('instagram.follow_audit.limit', 60)), 2000));
 
         $found = match ($source) {
             'stories' => $this->storyCandidates($profile, $account),

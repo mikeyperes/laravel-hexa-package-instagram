@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.25.11 - 2026-11-07
+- The account check takes up to 2,000 accounts per run (was capped at 300), so a long following list is checked in one run.
+
 ## 1.25.10 - 2026-11-07
 - An account that shows the logged-out reader only Instagram's "profile may be broken or removed" page, even on a new IP, is reported private (private or removed account) instead of unreadable (IG-2026-11-07-01).
 
