@@ -2,9 +2,11 @@
 
 namespace hexa_package_instagram\Services;
 
+use GuzzleHttp\Psr7\Uri;
+use GuzzleHttp\Utils;
+use hexa_core\Security\Http\SafeOutboundHttpClient;
 use hexa_core\Services\CredentialService;
 use hexa_package_browser_worker\Services\BrowserHttpService;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class InstagramImportService
@@ -122,17 +124,21 @@ class InstagramImportService
     private function importViaOembed(string $url, string $token): array
     {
         try {
-            $response = Http::timeout(20)
-                ->acceptJson()
-                ->get((string) config('instagram.instagram.oembed_endpoint'), [
-                    'url' => $url,
-                    'omitscript' => 'true',
-                    'maxwidth' => 1080,
-                    'access_token' => $token,
-                ]);
+            $query = http_build_query([
+                'url' => $url,
+                'omitscript' => 'true',
+                'maxwidth' => 1080,
+                'access_token' => $token,
+            ], '', '&', PHP_QUERY_RFC3986);
+            $endpoint = (new Uri((string) config('instagram.instagram.oembed_endpoint')))->withQuery($query);
+            $response = app(SafeOutboundHttpClient::class)->request('GET', (string) $endpoint, [
+                'timeout' => 20,
+                'max_redirects' => 5,
+                'headers' => ['Accept' => 'application/json', 'User-Agent' => Utils::defaultUserAgent()],
+            ]);
 
             if (!$response->successful()) {
-                return ['success' => false, 'message' => 'Meta oEmbed HTTP ' . $response->status() . '.'];
+                return ['success' => false, 'message' => 'Meta oEmbed HTTP ' . $response->status . '.'];
             }
 
             $json = $response->json();

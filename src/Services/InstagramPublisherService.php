@@ -2,9 +2,10 @@
 
 namespace hexa_package_instagram\Services;
 
+use GuzzleHttp\Utils;
+use hexa_core\Security\Http\SafeOutboundHttpClient;
 use hexa_package_instagram\Models\InstagramPublication;
 use hexa_package_instagram\Support\InstagramImageComposer;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Publishes stories and feed posts for any caller and remembers them by the caller's key (for example
@@ -366,12 +367,17 @@ class InstagramPublisherService
     private function imageBytes(string $image): string
     {
         if (preg_match('#^https?://#i', $image)) {
-            $response = Http::timeout(45)->get($image);
+            $response = app(SafeOutboundHttpClient::class)->request('GET', $image, [
+                'timeout' => 45,
+                'max_bytes' => 16 * 1024 * 1024,
+                'max_redirects' => 5,
+                'headers' => ['User-Agent' => Utils::defaultUserAgent()],
+            ]);
             if (! $response->successful()) {
-                throw new \RuntimeException('Image download failed with status ' . $response->status() . '.');
+                throw new \RuntimeException('Image download failed with status ' . $response->status . '.');
             }
 
-            return (string) $response->body();
+            return $response->body;
         }
         if (strlen($image) < 4096 && is_file($image)) {
             return (string) file_get_contents($image);

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.25.13 - 2026-11-28
+
+- Route Instagram oEmbed and remote image reads through Hexa Core's guarded HTTP client.
+
 ## 1.25.12 - 2026-11-07
 - Instagram's "broken or removed" page no longer marks an account private; it stays unreadable and is retried, because Instagram also shows it to a reader that reads too fast (IG-2026-11-07-02).
 
