@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.26.0 - 2026-12-27
+- Added: `InstagramHosts` names the hosts of Instagram's pictures and pages. The page read, the picture of an imported post and the story download pass them to Browser Worker. Nothing is refused by them yet; what is downloaded and answered stays the same.
+
 ## 1.25.14 - 2026-12-26
 - Changed: Hexa Core is declared as required.
 - Changed: Every package it needs now names a minimum version: browser-worker, browser-console, human-behavior, social-automation, facebook.

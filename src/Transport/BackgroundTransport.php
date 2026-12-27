@@ -89,7 +89,7 @@ final class BackgroundTransport
                     $item=$raw['data']['item'] ?? [];
                     $url=(string)(($item['video_url'] ?? '') ?: ($item['image_url'] ?? ''));
                     if(!preg_match('~^https://[^/]+/(.+)$~',$url) || !preg_match('/(?:^|\.)(?:cdninstagram\.com|fbcdn\.net)$/',(string)parse_url($url,PHP_URL_HOST))) throw new \InvalidArgumentException('Story media did not resolve to an Instagram CDN URL.');
-                    $download=app(\hexa_package_browser_worker\Services\BrowserHttpService::class)->getBinary($url,['timeout'=>30,'route_profile'=>$r->session,'require_route'=>true]);
+                    $download=app(\hexa_package_browser_worker\Services\BrowserHttpService::class)->getBinary($url,['timeout'=>30,'route_profile'=>$r->session,'require_route'=>true,'allowed_hosts'=>\hexa_package_instagram\Support\InstagramHosts::PICTURES]);
                     if(empty($download['success'])) { $raw=['success'=>false,'message'=>'The story media download failed.']; break; }
                     $bytes=(string)$download['body'];$mime=(new \finfo(FILEINFO_MIME_TYPE))->buffer($bytes);
                     if(!in_array($mime,['image/jpeg','image/png','image/webp','video/mp4'],true)) throw new \InvalidArgumentException('Unsupported story media.');

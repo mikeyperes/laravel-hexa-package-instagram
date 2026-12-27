@@ -31,5 +31,5 @@
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
-  "version": "1.25.14"
+  "version": "1.26.0"
 }

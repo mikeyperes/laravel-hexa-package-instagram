@@ -7,6 +7,7 @@ use GuzzleHttp\Utils;
 use hexa_core\Security\Http\SafeOutboundHttpClient;
 use hexa_core\Services\CredentialService;
 use hexa_package_browser_worker\Services\BrowserHttpService;
+use hexa_package_instagram\Support\InstagramHosts;
 use Illuminate\Support\Str;
 
 class InstagramImportService
@@ -283,6 +284,7 @@ class InstagramImportService
         $response = $this->browserHttp->getHtml($url, [
             'timeout' => 20,
             'headers' => $this->browserHeaders(),
+            'allowed_hosts' => InstagramHosts::PAGES,
         ] + $this->routeOptions());
 
         if (!empty($response['error'])) {
@@ -465,6 +467,7 @@ class InstagramImportService
         $response = $this->browserHttp->getBinary($imageUrl, [
             'timeout' => 30,
             'headers' => $this->browserHeaders(),
+            'allowed_hosts' => InstagramHosts::PICTURES,
         ] + $this->routeOptions());
 
         $headers = is_array($response['headers'] ?? null) ? $response['headers'] : [];

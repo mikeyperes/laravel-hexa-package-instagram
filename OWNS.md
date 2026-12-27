@@ -19,6 +19,7 @@ Instagram through a signed-in browser or its public pages: accounts, profiles, r
 - Call `hexa_package_instagram\Services\InstagramFollowAuditService`: finds accounts through another account and judges each by given questions.
 - Call `hexa_package_instagram\Services\InstagramPublisherService`: publishes from a signed-in browser and remembers it by the caller's key.
 - Call `hexa_package_instagram\Services\InstagramScraperService`: reads profiles, posts, stories and lists.
+- Call `hexa_package_instagram\Support\InstagramHosts`: the hosts of Instagram's pictures and pages, for a download that is held to them.
 - Call `hexa_package_instagram\Support\InstagramImageComposer`: fits a picture whole into a story or post.
 - Call `hexa_package_instagram\Support\InstagramUsernameExtractor`: the Instagram names in any pasted text.
 - Commands: all start with `instagram:`; the README lists them.
