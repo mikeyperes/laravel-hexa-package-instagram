@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.25.14 - 2026-12-26
+
+- Hexa Core is declared as required.
+- Every package it needs now names a minimum version: browser-worker, browser-console, human-behavior, social-automation, facebook.
+- Declared as optional: anthropic, nordvpn.
+- `OWNS.md` lists what only this package may contain.
+
 ## 1.25.13 - 2026-11-28
 
 - Route Instagram oEmbed and remote image reads through Hexa Core's guarded HTTP client.

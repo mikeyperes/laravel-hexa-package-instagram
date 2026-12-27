@@ -5,12 +5,17 @@
   "license": "proprietary",
   "require": {
     "php": "^8.2",
-    "hexawebsystems/laravel-hexa-package-browser-worker": "*",
-    "hexawebsystems/laravel-hexa-package-browser-console": "*",
+    "hexawebsystems/laravel-hexa-core": "^11.5.31",
+    "hexawebsystems/laravel-hexa-package-browser-worker": "^1.13",
+    "hexawebsystems/laravel-hexa-package-browser-console": "^1.9",
     "hexawebsystems/laravel-hexa-package-proxy": "*",
-    "hexawebsystems/laravel-hexa-package-human-behavior": "*",
-    "hexawebsystems/laravel-hexa-package-social-automation": "*",
-    "hexawebsystems/laravel-hexa-package-facebook": "*"
+    "hexawebsystems/laravel-hexa-package-human-behavior": "^1.3",
+    "hexawebsystems/laravel-hexa-package-social-automation": "^1.8",
+    "hexawebsystems/laravel-hexa-package-facebook": "^2.0"
+  },
+  "suggest": {
+    "hexawebsystems/laravel-hexa-package-anthropic": "Answers the follow audit's questions.",
+    "hexawebsystems/laravel-hexa-package-nordvpn": "Changes a session's NordVPN address."
   },
   "autoload": {
     "psr-4": {
@@ -26,5 +31,5 @@
   },
   "minimum-stability": "dev",
   "prefer-stable": true,
-  "version": "1.25.13"
+  "version": "1.25.14"
 }
