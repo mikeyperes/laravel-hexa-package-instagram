@@ -47,8 +47,9 @@ class InstagramFollowAuditService
         $source = in_array($options['source'] ?? 'following', ['stories', 'list'], true) ? $options['source'] : 'following';
         $limit = max(1, min((int) ($options['limit'] ?? config('instagram.follow_audit.limit', 60)), 2000));
 
+        $caller = (string) ($options['caller'] ?? '');
         $found = match ($source) {
-            'stories' => $this->storyCandidates($profile, $account),
+            'stories' => $this->storyCandidates($profile, $account, $caller),
             // A list supplied by the caller (for example usernames pulled from a pasted dump); $account names its origin.
             'list' => $this->listCandidates((array) ($options['usernames'] ?? []), $account),
             default => $this->followingCandidates($profile, $account, (int) ($options['max_following'] ?? 500)),
@@ -159,19 +160,27 @@ class InstagramFollowAuditService
      *
      * @return array{success: bool, message: string, candidates: array<int, array<string, mixed>>}
      */
-    private function storyCandidates(?string $profile, string $account): array
+    // Reads the account's stories and Highlights for candidate discovery; carries caller for StoryReaderLock.
+    private function storyCandidates(?string $profile, string $account, string $caller = ''): array
     {
         $info = $this->instagram->accountProfiles($profile, [$account]);
         $userId = (string) ($info['data']['accounts'][$account]['user_id'] ?? '');
         if ($userId === '') {
             return ['success' => false, 'message' => '@' . $account . '\'s profile could not be read. ' . (string) ($info['data']['accounts'][$account]['message'] ?? ''), 'candidates' => []];
         }
+        $readOptions = $caller !== '' ? ['caller' => $caller] : [];
         $items = [];
-        $stories = $this->instagram->storyFeeds($profile, [$userId => $account]);
+        $stories = $this->instagram->storyFeeds($profile, [$userId => $account], $readOptions);
+        if (empty($stories['success']) && ($stories['detail'] ?? '') === 'Story reader lock.') {
+            return ['success' => false, 'message' => (string) ($stories['message'] ?? 'Story read refused by reader lock.'), 'candidates' => []];
+        }
         foreach ((array) ($stories['data']['reels'] ?? []) as $reel) {
             array_push($items, ...(array) ($reel['stories'] ?? []));
         }
-        $highlights = $this->instagram->highlightFeeds($profile, $userId, (int) config('instagram.follow_audit.max_highlights', 15));
+        $highlights = $this->instagram->highlightFeeds($profile, $userId, (int) config('instagram.follow_audit.max_highlights', 15), $readOptions);
+        if (empty($highlights['success']) && ($highlights['detail'] ?? '') === 'Story reader lock.') {
+            return ['success' => false, 'message' => (string) ($highlights['message'] ?? 'Highlight read refused by reader lock.'), 'candidates' => []];
+        }
         foreach ((array) ($highlights['data']['highlights'] ?? []) as $highlight) {
             array_push($items, ...(array) ($highlight['items'] ?? []));
         }

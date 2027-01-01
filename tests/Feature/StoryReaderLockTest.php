@@ -64,4 +64,64 @@ class StoryReaderLockTest extends TestCase
         StoryReaderLock::assertAllowed('read_post', 'instagram-public', Mode::Efficient, 'jpn');
         $this->assertTrue(true);
     }
+
+    /** Refuses JPN stories discovery through InstagramFollowAuditService when using a wrong session. */
+    public function test_follow_audit_stories_refuses_jpn_wrong_session(): void
+    {
+        config(['instagram.story_reader_locks' => ['jpn' => ['session' => 'jpn-scout', 'allow_human' => false]]]);
+
+        $scraper = $this->createMock(\hexa_package_instagram\Services\InstagramScraperService::class);
+        $scraper->method('accountProfiles')->willReturn([
+            'success' => true,
+            'data' => ['accounts' => ['hubaccount' => ['user_id' => '12345']]],
+        ]);
+        $scraper->expects($this->once())
+            ->method('storyFeeds')
+            ->with('jpn-miami', ['12345' => 'hubaccount'], ['caller' => 'jpn'])
+            ->willReturnCallback(function ($profile, $ids, $opts) {
+                try {
+                    StoryReaderLock::assertAllowed('read_stories', (string) $profile, Mode::Efficient, (string) ($opts['caller'] ?? ''));
+
+                    return ['success' => true, 'data' => ['reels' => []]];
+                } catch (InvalidArgumentException $e) {
+                    return ['success' => false, 'message' => $e->getMessage(), 'detail' => 'Story reader lock.'];
+                }
+            });
+
+        $service = new \hexa_package_instagram\Services\InstagramFollowAuditService($scraper, $this->createMock(\hexa_core\AI\Services\AiChatGateway::class));
+        $result = $service->audit('jpn-miami', 'hubaccount', ['Is this an event host?'], [
+            'source' => 'stories',
+            'caller' => 'jpn',
+        ]);
+
+        $this->assertFalse($result['success']);
+        $this->assertStringContainsString('configured reader session (jpn-scout)', $result['message']);
+    }
+
+    /** Leaves non-JPN follow audit stories discovery unchanged with no caller option. */
+    public function test_follow_audit_stories_non_jpn_is_unchanged(): void
+    {
+        config(['instagram.story_reader_locks' => ['jpn' => ['session' => 'jpn-scout', 'allow_human' => false]]]);
+
+        $scraper = $this->createMock(\hexa_package_instagram\Services\InstagramScraperService::class);
+        $scraper->method('accountProfiles')->willReturn([
+            'success' => true,
+            'data' => ['accounts' => ['hubaccount' => ['user_id' => '12345']]],
+        ]);
+        $scraper->expects($this->once())
+            ->method('storyFeeds')
+            ->with('instagram-main', ['12345' => 'hubaccount'], [])
+            ->willReturn(['success' => true, 'data' => ['reels' => []]]);
+        $scraper->expects($this->once())
+            ->method('highlightFeeds')
+            ->with('instagram-main', '12345', $this->anything(), [])
+            ->willReturn(['success' => true, 'data' => ['highlights' => []]]);
+
+        $service = new \hexa_package_instagram\Services\InstagramFollowAuditService($scraper, $this->createMock(\hexa_core\AI\Services\AiChatGateway::class));
+        $result = $service->audit('instagram-main', 'hubaccount', ['Is this an event host?'], [
+            'source' => 'stories',
+        ]);
+
+        $this->assertTrue($result['success']);
+    }
 }
