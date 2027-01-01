@@ -7,7 +7,7 @@ return [
         'person' => ['personal blog', 'public figure', 'artist', 'musician', 'journalist'],
     ],
     'enabled' => env('INSTAGRAM_ENABLED', true),
-    'version' => '1.26.0',
+    'version' => '1.27.0',
     // Account discovery through another account's following list or stories (InstagramFollowAuditService).
     'follow_audit' => [
         'model' => env('INSTAGRAM_FOLLOW_AUDIT_MODEL', 'claude-haiku-4-5-20251001'),
@@ -32,6 +32,9 @@ return [
     // Browser profiles that may only read Instagram (scout accounts): follow, post, edit, delete and Highlight
     // changes are refused (423). Other packages may add their reader profiles here at boot.
     'read_only_profiles' => array_values(array_filter(array_map('trim', explode(',', (string) env('INSTAGRAM_READ_ONLY_PROFILES', ''))))),
+    // Caller-scoped story and Highlight reader locks: caller => ['session' => '<profile>', 'allow_human' => false].
+    // Registered callers may only read stories/Highlights through their configured session in data-only mode.
+    'story_reader_locks' => [],
     // Server-side Instagram page and image requests leave through this browser profile's route
     // (for example its NordVPN route) instead of the server IP. Empty keeps the direct connection.
     'http_route_profile' => env('INSTAGRAM_HTTP_ROUTE_PROFILE', ''),

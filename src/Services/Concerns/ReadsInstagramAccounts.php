@@ -56,12 +56,20 @@ trait ReadsInstagramAccounts
      *
      * @return array{success: bool, message: string, detail: string, status_code: int, data: array<string, mixed>}
      */
-    public function mediaByUrl(?string $profile, string $url): array
+    // Reads one post, reel or story by link; enforces StoryReaderLock when reading a story for a locked caller.
+    public function mediaByUrl(?string $profile, string $url, array $options = []): array
     {
         $resolved = $this->config->resolveProfile($profile);
         $link = $this->parseInstagramLink($url);
         if ($link === null) {
             return $this->failure('Unrecognised Instagram link.', 'Send a post (/p/), reel (/reel/) or story (/stories/<user>/<id>/) link.');
+        }
+        if (($link['type'] ?? '') === 'story') {
+            try {
+                \hexa_package_instagram\Support\StoryReaderLock::assertAllowed('read_stories', $resolved, \hexa_package_instagram\Actions\Mode::Efficient, (string) ($options['caller'] ?? ''));
+            } catch (\InvalidArgumentException $exception) {
+                return $this->failure($exception->getMessage(), 'Story reader lock.');
+            }
         }
 
         $result = $this->browser->runAutomation($resolved, [
@@ -102,9 +110,15 @@ trait ReadsInstagramAccounts
      *
      * @return array{success: bool, message: string, detail: string, status_code: int, data: array<string, mixed>}
      */
-    public function highlightFeeds(?string $profile, string $userId, int $maxHighlights = 10): array
+    // Reads an account's Highlights; enforces StoryReaderLock for locked callers.
+    public function highlightFeeds(?string $profile, string $userId, int $maxHighlights = 10, array $options = []): array
     {
         $resolved = $this->config->resolveProfile($profile);
+        try {
+            \hexa_package_instagram\Support\StoryReaderLock::assertAllowed('read_highlights', $resolved, \hexa_package_instagram\Actions\Mode::Efficient, (string) ($options['caller'] ?? ''));
+        } catch (\InvalidArgumentException $exception) {
+            return $this->failure($exception->getMessage(), 'Story reader lock.');
+        }
         if (! ctype_digit($userId)) {
             return $this->failure('A numeric Instagram account id is required.', 'accountProfiles() returns each account\'s id.');
         }

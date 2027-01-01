@@ -195,6 +195,11 @@ trait ReadsInstagramFeeds
     public function storyFeeds(?string $profile, array $userIds, array $options = []): array
     {
         $resolved = $this->config->resolveProfile($profile);
+        try {
+            \hexa_package_instagram\Support\StoryReaderLock::assertAllowed('read_stories', $resolved, \hexa_package_instagram\Actions\Mode::Efficient, (string) ($options['caller'] ?? ''));
+        } catch (\InvalidArgumentException $exception) {
+            return $this->failure($exception->getMessage(), 'Story reader lock.');
+        }
         $ids = array_values(array_filter(array_map('strval', array_keys($userIds)), 'ctype_digit'));
         if ($ids === []) {
             return $this->failure('At least one numeric Instagram account id is required.', 'profileFeeds() returns each account\'s id as user_id.');
